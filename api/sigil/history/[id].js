@@ -11,7 +11,8 @@ function extractHistoryId(req) {
   const pathname = String(req.url ?? "").split("?")[0] ?? "";
   const lastSegment = pathname.split("/").filter(Boolean).at(-1);
   if (lastSegment && lastSegment !== "history" && lastSegment !== "sigil" && lastSegment !== "api") {
-    return decodeURIComponent(lastSegment);
+    try { return decodeURIComponent(lastSegment); }
+    catch { return null; }
   }
 
   return "__missing__";
@@ -19,6 +20,12 @@ function extractHistoryId(req) {
 
 export default function handler(req, res) {
   const id = extractHistoryId(req);
+  if (id === null) {
+    res.statusCode = 400;
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify({ error: "invalid_history_path" }));
+    return;
+  }
   const query = req.url?.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
   req.url = `/api/sigil/history/${encodeURIComponent(id)}${query}`;
   return app(req, res);

@@ -40,6 +40,20 @@ test('ordinary delegate produces review only and exact raw integer bound', () =>
   assert.equal(report.slotRange.min, 100);
   assert.equal(report.slotRange.max, 101);
 });
+test('legacy close-authority evidence covers decoded accounts without delegates', () => {
+  const kit = localRequire('@solana/kit');
+  const evaluate = load().evaluateSolanaWallet;
+  const accounts = [
+    fixture({delegate: kit.none(), delegatedAmount: 0n, closeAuthority: kit.some(kit.address(DELEGATE))}),
+    {...fixture({delegate: kit.none(), delegatedAmount: 0n}), pubkey: DELEGATE},
+  ];
+  const r = evaluate(WALLET, 'devnet', {legacy: {slot: 100, accounts}, token2022: {slot: 101, accounts: []}});
+  assert.equal(r.delegates.length, 0);
+  assert.equal(r.closeAuthorities.version, 'legacy-close-v1');
+  assert.equal(r.closeAuthorities.accounts.length, r.accountsChecked);
+  assert.equal(r.closeAuthorities.accounts.find(row => row.account === MINT).authority, DELEGATE);
+  assert.equal(r.closeAuthorities.accounts.find(row => row.account === DELEGATE).authority, null);
+});
 test('u64 amounts retain precision; frozen and empty accounts have no ordinary spendable claim', () => {
   const token = localRequire('@solana-program/token');
   const evaluate = load().evaluateSolanaWallet;

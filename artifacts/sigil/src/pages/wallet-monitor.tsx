@@ -16,6 +16,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { Link } from "wouter";
+import { EvmHygieneView } from "@/components/sigil/EvmHygieneView";
+import { monitorHomeEnabled } from "@/lib/monitor-flags";
 import { buildWalletMonitorReport, type WalletMonitorRiskLevel } from "@/lib/wallet-monitor";
 import {
   WATCHLIST_STORAGE_KEY,
@@ -112,6 +114,10 @@ function scoreTone(score: number | null): string {
 }
 
 export default function WalletMonitorPage() {
+  return monitorHomeEnabled ? <EvmHygieneView /> : <LegacyWalletMonitor />;
+}
+
+function LegacyWalletMonitor() {
   const [entries, setEntries] = useState<WatchlistEntry[]>(() => loadEntries());
   const [label, setLabel] = useState("");
   const [address, setAddress] = useState("");

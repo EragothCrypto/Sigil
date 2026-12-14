@@ -4,6 +4,24 @@ export const SOLANA_MAINNET_EXAMPLE = 'HJPjoWUrhoZzkNfRpHuieeFk9WcZWjwy6PBjZ81ng
 export const SOLANA_GUIDANCE_VERSION = 'solana-delegate-review-v1';
 export type SolanaExample = 'review' | 'negative' | 'partial' | 'unavailable' | 'frozen' | 'zero';
 type Delegate = SolanaReport['delegates'][number];
+export const SOLANA_REVIEW_AGE_MS = 120_000;
+
+export function solanaReviewContext(report:SolanaReport,delegate:Delegate,synthetic:boolean,now:number) {
+  const manual = (message:string) => ({mode:'manual_review' as const,slot:null,href:null,message});
+  if (synthetic) return manual('Example only. Do not look up or change a permission from these values.');
+  const age = now-Date.parse(report.generatedAt);
+  if (!Number.isFinite(age) || age < 0 || age > SOLANA_REVIEW_AGE_MS) {
+    return manual('Recorded evidence has aged. Run a fresh read before deciding whether to change this permission.');
+  }
+  if (report.commitment!=='finalized' || delegate.program!==LEGACY_TOKEN_PROGRAM || delegate.state!=='initialized' ||
+      !report.delegates.includes(delegate) || !report.coverage.some(c=>c.program===LEGACY_TOKEN_PROGRAM &&
+        c.status==='complete' && c.slot===delegate.slot)) {
+    return manual('Review manually. This evidence does not establish a supported ordinary legacy SPL permission.');
+  }
+  return {mode:'manual_review_with_reference' as const,slot:delegate.slot,
+    href:'https://solana.com/developers/docs/tokens/basics/revoke-delegate',
+    message:'Verify the exact token account, mint and delegate. The token-account owner should review any change in their own wallet.'};
+}
 
 export function solanaEvidenceUrl(value: string, cluster: SolanaCluster): string | null {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) || !['devnet', 'mainnet-beta'].includes(cluster)) return null;

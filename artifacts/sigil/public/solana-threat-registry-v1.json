@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "revisions": [
+    {
+      "id": "solana-owner-reassignment-2025-11",
+      "sequence": 1,
+      "cluster": "mainnet-beta",
+      "policy": "wallet-owner-v1",
+      "lifecycle": "confirmed",
+      "severity": "high",
+      "account": "9w2e3kpt5XUQXLdGb51nRWZoh4JFs6FL7TdEYsvKq6Wb",
+      "owner": "GKJBELftW5Rjg24wP88NRaKGsEBtrPLgMiv3DhbJwbzQ",
+      "incidentAt": 1764115200000,
+      "reviewedAt": 1795523700000,
+      "validUntil": 1798115700000,
+      "title": "November 2025 Solana wallet-owner reassignment",
+      "reviewer": "Sigil source review",
+      "guidance": "Do not use the affected address for new funds. Verify the owner in the linked explorer and contact your wallet or protocol through its official support channel before attempting recovery. Revoking a token delegate does not change the wallet account owner.",
+      "sources": [
+        "https://slowmist.medium.com/beware-of-solana-phishing-attacks-wallet-owner-permissions-may-be-altered-708bbb30518e",
+        "https://explorer.solana.com/address/9w2e3kpt5XUQXLdGb51nRWZoh4JFs6FL7TdEYsvKq6Wb"
+      ]
+    }
+  ]
+}

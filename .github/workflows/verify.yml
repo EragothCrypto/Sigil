@@ -42,6 +42,8 @@ jobs:
         run: pnpm --filter @workspace/sigil run build
       - name: Built API and both wrapper smoke (localhost-only placeholders)
         run: node scripts/verify-api-build.mjs
+      - name: Built API request logs exclude report IDs
+        run: node scripts/verify-report-request-logs.mjs
       - name: Current installed component inventory (not license clearance)
         run: |
           mkdir -p tmp/p00-ci

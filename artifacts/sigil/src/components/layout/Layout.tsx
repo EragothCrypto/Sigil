@@ -1,9 +1,11 @@
 import { Link, useLocation } from 'wouter';
 import { ChevronDown } from 'lucide-react';
 import React, { useEffect, useRef } from 'react';
+import { monitorHomeEnabled } from '@/lib/monitor-flags';
 
 const PRIMARY_TASKS = [
-  { href: '/', label: 'Transaction check' },
+  ...(monitorHomeEnabled ? [{href: '/', label: 'Monitor'}] : []),
+  { href: '/scan', label: 'Transaction check' },
   { href: '/solana', label: 'Wallet permissions' },
 ];
 const TOOLS = [
@@ -41,9 +43,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </Link>
         <nav aria-label="Main navigation" className="flex items-stretch min-w-0 gap-1 pb-2 sm:py-2">
           {PRIMARY_TASKS.map(({ href, label }) => {
-            const active = location === href || (href === '/' && location.startsWith('/analysis/'));
+            const active = location === href || (href === '/scan' &&
+              (location.startsWith('/analysis/') || (!monitorHomeEnabled && location === '/')));
             return <Link key={href} href={href} aria-current={active ? 'page' : undefined}
-              className={`flex items-center justify-center min-h-11 px-3 py-2 text-sm font-medium border-b-2 transition-colors ${active ? 'border-primary-text text-foreground bg-secondary' : 'border-transparent text-subtle hover:text-foreground hover:bg-card'}`}>
+              className={`flex min-w-0 items-center justify-center min-h-11 px-2 sm:px-3 py-2 text-center text-sm font-medium border-b-2 transition-colors ${active ? 'border-primary-text text-foreground bg-secondary' : 'border-transparent text-subtle hover:text-foreground hover:bg-card'}`}>
               {label}
             </Link>;
           })}
@@ -52,7 +55,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           }} onKeyDown={event => {
             if (event.key === 'Escape' && tools.current?.open) { tools.current.open = false; summary.current?.focus(); }
           }}>
-            <summary ref={summary} className={`list-none flex items-center justify-center min-h-11 gap-1 px-3 py-2 text-sm font-medium cursor-pointer border-b-2 hover:bg-card ${secondaryActive ? 'text-foreground border-primary-text' : 'text-subtle border-transparent'}`}>
+            <summary ref={summary} className={`list-none flex items-center justify-center min-h-11 gap-1 px-2 sm:px-3 py-2 text-sm font-medium cursor-pointer border-b-2 hover:bg-card ${secondaryActive ? 'text-foreground border-primary-text' : 'text-subtle border-transparent'}`}>
               Tools <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
             </summary>
             <div className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain bg-card border border-border rounded-md shadow-lg p-2">

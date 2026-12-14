@@ -65,7 +65,7 @@ export default defineConfig({
           },
         },
         zod: {
-          version: 3,
+          version: 4,
           coerce: {
             query: ['boolean', 'number', 'string'],
             param: ['boolean', 'number', 'string'],

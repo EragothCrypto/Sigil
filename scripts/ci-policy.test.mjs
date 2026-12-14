@@ -29,7 +29,7 @@ test("CI pins actions and does not persist checkout credentials", () => {
 });
 
 test("CI required baseline and audit checks cannot be skipped or failure-masked", () => {
-  const required = ["pnpm install --frozen-lockfile", "pnpm run test:baseline", "pnpm run typecheck", "node scripts/check-codegen.mjs", "pnpm --filter @workspace/api-server run build", "pnpm --filter @workspace/sigil run build", "node scripts/verify-api-build.mjs", "pnpm audit --audit-level=low", "pnpm licenses list --json", "node scripts/generate-sbom.mjs --inventory", "node scripts/collect-license-texts.mjs --inventory", "-EvidenceDirectory"];
+  const required = ["pnpm install --frozen-lockfile", "pnpm run test:baseline", "pnpm run typecheck", "node scripts/check-codegen.mjs", "pnpm --filter @workspace/api-server run build", "pnpm --filter @workspace/sigil run build", "node scripts/verify-api-build.mjs", "node scripts/verify-report-request-logs.mjs", "pnpm audit --audit-level=low", "pnpm licenses list --json", "node scripts/generate-sbom.mjs --inventory", "node scripts/collect-license-texts.mjs --inventory", "-EvidenceDirectory"];
   for (const command of required) {
     const step = steps.find((candidate) => candidate.run?.includes(command));
     assert.ok(step, `Missing required command: ${command}`);

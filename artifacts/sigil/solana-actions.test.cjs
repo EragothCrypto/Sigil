@@ -48,6 +48,18 @@ test('evidence links are fixed-host, cluster-bound and never constructed from un
   for (const bad of ['https://evil.invalid', 'javascript:alert(1)', '1'.repeat(64)]) assert.equal(m.solanaEvidenceUrl(bad, 'devnet'), null);
   assert.equal(m.solanaEvidenceUrl(address, 'evil'), null);
 });
+test('synthetic, stale and unsupported Solana evidence does not offer a permission-specific handoff', () => {
+  const m=load(), r=m.solanaExample('review'), d=r.delegates[0], now=Date.parse(r.generatedAt);
+  assert.equal(m.solanaReviewContext(r,d,false,now).mode,'manual_review_with_reference');
+  assert.equal(m.solanaReviewContext(r,d,false,now).slot,100);
+  for (const result of [m.solanaReviewContext(r,d,true,now),
+    m.solanaReviewContext(r,d,false,now+120001),
+    m.solanaReviewContext(r,d,false,now-1),
+    m.solanaReviewContext(r,{...d,program:m.TOKEN_2022_PROGRAM},false,now)]) {
+    assert.equal(result.mode,'manual_review');
+    assert.equal(result.href,null);
+  }
+});
 test('action-first UI answers permission questions and keeps examples and remediation read-only', () => {
   const page = readFileSync(`${__dirname}/src/pages/solana-monitor.tsx`, 'utf8');
   for (const text of ['Next action', 'What was detected', 'Why it matters', 'Permission capability', 'What could not be verified', 'Load Mainnet address', 'No-delegate example', 'Incomplete example']) assert.ok(page.includes(text), text);

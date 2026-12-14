@@ -1,8 +1,12 @@
 # Sigil vNext: Continuous Exposure Monitoring Roadmap
 
-## Active Execution Override: Colosseum 24-Hour Sprint
+## Active Execution Order: Post-Colosseum
 
-2026-10-11: Kevin explicitly reprioritized the complete project for Crypto World's Fair and approved existing EVM tools plus a narrow manual Solana wallet/delegate check without accounts or always-on monitoring. [The pre/post-Colosseum roadmap](colosseum-24h-roadmap.md) now governs execution order and maps every phase and audit group. Original phase contracts below remain the long-term backlog; only named pre slices are required before submission. P00 full closure is not a prerequisite to private demo implementation. Audit history and applicable security/privacy boundaries remain intact; this is not legal release clearance.
+2026-11-21: [Post-Colosseum rebaseline](sigil-post-colosseum-baseline.md) records delivered slices, refreshed controls and gate ownership. Plan the narrow P09 in-session legacy SPL delegate comparison next, alongside P00 release-evidence collection. The phase contracts below remain the long-term backlog.
+
+## Historical Execution Override: Colosseum 24-Hour Sprint
+
+2026-10-11: Kevin reprioritized the project for Crypto World's Fair and approved existing EVM tools plus a narrow manual Solana wallet/delegate check. [The pre/post-Colosseum roadmap](colosseum-24h-roadmap.md) records the execution order and scope used for that sprint. The applicable release gates are tracked separately.
 
 Date: 2026-10-08. Status: proposed architecture and implementation roadmap; not approval to implement or release.
 Reviewed baseline: `7d6f53a5cbb5da8bdb1865b5e299ea90c9430994`, clean `main` at review start.
@@ -613,8 +617,8 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Explain what changed since the last trustworthy comparable scan, including new threats.
 - **Why now:** AFTER monitoring requires transitions, not repeated static scan scores.
-- **Current repository state:** v1 stores latest summary only; P08 has new bounded local snapshot contract.
-- **Scope:** [ ] Store bounded local validated snapshot/history revisions and canonical comparable-state digest. [ ] Compute new/removed permissions, delegate/authority/amount changes, worsening/improving/reopened/resolved exposures and first-seen unknown. [ ] Re-evaluate accepted prior state on registry revision; stale state triggers refresh/unknown, not claimed current exposure; never infer removal from partial scan.
+- **Current repository state:** P09 locally accepted. Bounded opt-in Solana history, legacy delegate and authority comparisons, supported Token-2022 configuration comparisons, and registry revision transitions are implemented. Exact wallet-owner incident matching and a scoped nonmatch were verified live on Mainnet. See the [P09 acceptance record](superpowers/plans/2026-11-21-solana-session-comparison.md#p09-completion-audit). This is not a public release.
+- **Scope:** [x] Store bounded local validated snapshot/history revisions and canonical comparable-state digest. [x] Compute observed additions/removals, delegate/authority/amount changes, worsening/improving/reopened/resolved exposure and first-seen unknown. [x] Re-evaluate accepted prior state on registry revision; stale state triggers refresh/unknown, not claimed current exposure; never infer removal from partial scan.
 - **Out of scope:** Unlimited history, restoring exact historical RPC state, server cloud subscriptions, every transaction notification.
 - **Files / modules likely affected:** New `lib/security-core/src/{state-diff,exposure-transitions}.ts`, web `src/lib/monitor-history.ts`, monitor state/components and shared snapshot version tests.
 - **Database changes:** None in local mode; cloud snapshot/change table contracts documented for P11/P12.
@@ -637,8 +641,8 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Make action, reason, evidence and monitoring health the primary product entry.
 - **Why now:** P08/P09 have genuine state/exposure/history; home redesign should consume real contracts.
-- **Current repository state:** Current / scanner home, /monitor hygiene surface, /watchlist management, layout/manual tool routes already exist.
-- **Scope:** [ ] Build command home with watched wallet summaries, prioritized actions, recent threat check scope/counts and stale/failed coverage. [ ] Keep scanner under stable /scan and compatible investigation navigation; refine wallet/threat/history/detail workflow. [ ] Remove primary score framing/unqualified 'Protected' language; preserve manual/local disclosure and accessibility.
+- **Current repository state:** P10 local implementation is complete. The scanner's stable `/scan` route, flagged command home, evidence-first EVM hygiene, scoped Solana snapshot navigation and tab-local incident outcomes are verified locally. Automated accessibility and real 200% Chrome zoom passed; manual assistive-technology QA is deferred. This does not close G09 or authorize deployment. See the [evidence record](../.planning/phases/p10-monitor-command/PLAN.md#final-workflow-and-accessibility-evidence).
+- **Scope:** [x] Build command home with watched wallet summaries, prioritized actions, recent threat check scope/counts and stale/failed coverage. [x] Keep scanner under stable /scan and compatible investigation navigation; refine wallet/threat/history/detail workflow. [x] Remove primary score framing/unqualified 'Protected' language; preserve manual/local disclosure and accessibility.
 - **Out of scope:** Marketing landing page, fake sample critical activity in production, account/continuous notifications before P11-P13.
 - **Files / modules likely affected:** Existing `pages/{home,wallet-monitor,watchlist,history}.tsx`, `App.tsx`, `components/layout/Layout.tsx`; new `pages/scan.tsx`, exposure/status/history components; generated hooks rather than duplicate manual types.
 - **Database changes:** None; existing local/registry data contracts only.
@@ -661,7 +665,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Introduce private account-owned watches with explicit opt-in, export/erasure and server authorization before background collection.
 - **Why now:** Browser-closed monitoring needs server addresses; accounts/privacy cannot be postponed until after workers/alerts.
-- **Current repository state:** No accounts/auth provider or owned wallet tables; UUID scanner links are bearer links, generic chat tables unowned; current watchlists local.
+- **Current repository state:** Local P11 staging acceptance passed: two synthetic Keycloak tenants, isolated preferences and exports, separate operator MFA/roles, expiry cleanup and native offline PostgreSQL backup/re-erasure. No cloud or operator router is mounted in the existing app. Real provider lifecycle, operational retention and release approval remain open; see [staging evidence](../.planning/phases/p11-private-cloud/PLAN.md) and the [production hold](../.planning/phases/p11-private-cloud/RELEASE.md).
 - **Scope:** [ ] Select authenticated account mechanism/provider via ADR, secure session/CSRF and tenant identity; separate admin RBAC/MFA. [ ] Add private wallet watches/settings and explicit import/opt-in/out; optional connect only chooses addresses, ownership claims separate. [ ] Implement account/watch export/delete/retention and cancel queued work on removal; cloud paused until operational/vendor gate approval.
 - **Out of scope:** Mandatory accounts for manual mode, wallet key custody, address-as-password, background collection before consent/instruction, billing or public watchlists.
 - **Files / modules likely affected:** New `src/auth/{identity,middleware,admin}.ts`, `src/routes/sigil/monitor-wallets.ts`, `lib/db/src/schema/{accounts,monitor-watches}.ts`, versioned migrations, web `pages/settings.tsx`/cloud opt-in components; current `app.ts`, routes index, legal pages, data inventory/vendor/retention docs, OpenAPI/wrappers.
@@ -685,7 +689,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Run authorized wallet rescans/source refresh/targeted correlation after the browser closes with visible freshness and failure recovery.
 - **Why now:** P11 provides private subscriptions and privacy controls; existing request handlers/daily retention are not a monitor worker.
-- **Current repository state:** Vercel + Neon, daily cron, bounded request adapters and instance-local quotas; no queue/outbox/distributed budgets.
+- **Current repository state:** Production is unchanged (Vercel + Neon, daily retention cron, bounded request adapters and instance-local quotas). The [detached P12 implementation](../.planning/phases/p12-durable-monitoring/PLAN.md) has passed a local 100-wallet synthetic pilot with durable jobs, internal outbox, shared budget, and private status/history. No hosted scheduler or live provider is approved; the [release decision](../.planning/phases/p12-durable-monitoring/RELEASE.md) remains `NO_GO` for production.
 - **Scope:** [ ] Add durable jobs, leases/fencing/idempotency, attempts/backoff/dead-letter and finite worker batches; reuse accepted acquisition/rules. [ ] Persist comparable private snapshots/current edges/exposure versions and transactional outbox; threat revisions fan out over previous scope, new scope and existing exposures, with revision fencing and stale-state rechecks. [ ] Add global provider budgets/coalescing, source freshness, authorized ingestion schedule, worker health and opt-out cancellation; choose daily pilot vs approved frequent scheduler/worker explicitly.
 - **Out of scope:** Unbounded Vercel background promises, immediate Kafka/Geyser fleet, guaranteed realtime, unchecked webhook state, cloud monitoring on local-only wallets.
 - **Files / modules likely affected:** New `src/monitoring/jobs/{enqueue,claim,worker,retry}.ts`, `src/monitoring/{cloud-scan,correlate,provider-budget,health}.ts`, `src/routes/sigil/monitor-maintenance.ts`, `lib/db/src/schema/{monitor-state,monitor-jobs,exposures}.ts`, migrations, both Vercel configs/wrappers, ops runbook and health UI.
@@ -709,8 +713,9 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Notify opted-in users of accepted meaningful transitions without high-volume false urgency.
 - **Why now:** P09/P12 supply trustworthy transitions and outbox; notifications cannot precede those guarantees.
-- **Current repository state:** Extension has local alert sensitivity policy; no authenticated monitor alert inbox/email/push sender.
-- **Scope:** [ ] Implement private in-app inbox/acknowledgement and transition uniqueness/grouping/cooldowns. [ ] Add one approved optional email or web-push channel with destination verification, per-channel opt-in/unsubscribe/quiet hours and delivery retries. [ ] Define bounded recurring critical reminder and resolution policy, failed-channel health and erased-recipient cancellation.
+- **Current repository state:** Isolated staging has an authenticated private inbox, grouped notice versions, acknowledgement, opt-in, bounded retention, export/erasure and restore reset. An explicitly invoked local runner and provider-free delivery rehearsal are verified. No real email or push sender, destination verification, or hosted activation. See the [P13 acceptance record](../.planning/phases/p13-meaningful-alerts/PLAN.md).
+- **Local scope (EUR 0):** [x] Private in-app inbox and acknowledgement, transition uniqueness and grouping. [x] Rehearse cooldowns, quiet hours, bounded reminders, failed-channel health and cancellation with synthetic inputs only.
+- **Deferred on 2026-11-30:** One optional email or Web Push channel, destination verification, real consent/unsubscribe and retry behavior, plus test-recipient qualification. Separate approval required; no production release implied.
 - **Out of scope:** All channels at once, every-transaction alerts, native mobile app, arbitrary public webhooks/Telegram, wallet gating.
 - **Files / modules likely affected:** New `src/alerts/{policy,outbox,delivery,channels}.ts`, `src/routes/sigil/monitor-alerts.ts`, `lib/db/src/schema/alerts.ts`, migrations, web inbox/settings components, privacy/vendor notices, channel contract tests and generated API.
 - **Database changes:** Alerts, delivery attempts and notification preferences with transition/channel uniqueness, destination version, status/UTC scheduling indexes and bounded retention.
@@ -733,8 +738,8 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Answer incident exposure for a small explicitly supported set of protocol positions and historical program relationships.
 - **Why now:** Generic token delegates provide MVP value but do not cover vault/lending/LP/staking/claim exposure.
-- **Current repository state:** No Solana position decoder or indexed transaction history; EVM contract diff is on-demand, not portfolio/position monitoring.
-- **Scope:** [ ] Select one Solana protocol/version via product/provider ADR; implement verified account ownership/discriminator/position decoder and current claim/pool relationship. [ ] Add bounded interaction history with provider depth/cursor/finality and evidence-backed program attribution. [ ] Correlate confirmed incident scope to current supported position; old interaction-only remains informational; broaden protocol adapters one at a time.
+- **Local acceptance (2026-12-05):** [P14 evidence](../.planning/phases/p14-protocol-exposure/PLAN.md) covers the Drift DFX adapter only, isolated at EUR 0. No production activation, full history, or general Solana protocol scanner.
+- **Scope:** [x] Drift DFX held recovery position pinned to one verified Solana Mainnet program deployment. [x] Bounded, finalized program history with explicit gaps; historical interaction is informational. [x] Correlate source-backed scope with current holdings, with an opted-in local archive, lifecycle controls and staged UI. Later adapters require independent approval and evidence.
 - **Out of scope:** Universal Solana DeFi decoding, mint-symbol inference, pretending all historical accounts enumerated, automatic protocol withdrawal.
 - **Files / modules likely affected:** New `src/monitoring/chains/solana/protocols/{registry,chosen-protocol}.ts`, `history.ts`, core position/program rules, threat affected-position schemas, protocol fixture/rights docs and exposure UI.
 - **Database changes:** Versioned protocol entities/position snapshots/current reverse edges and bounded historical interactions for opted-in users; indexes by program/position owner and scan revision.
@@ -757,7 +762,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Bring current EVM permissions and threats into the same core without discarding investigation tools.
 - **Why now:** Solana validates the shared model; EVM event-derived v1 hygiene must be upgraded to supported current evidence before always-on claims.
-- **Current repository state:** Approval health is limited event discovery, known entities map Ethereum only, transaction adapter supports some bounded reported permissions; current UI may label event candidates active.
+- **Current repository state:** [P15 is locally accepted](../.planning/phases/p15-evm-exposure/PLAN.md#final-local-acceptance). The flagged Ethereum watch path verifies scoped WETH/NFT permissions, a sourced incident allowance and one watched proxy. Legacy approval health remains separate, manual and log-derived. Production activation and the workspace advisory gate remain open.
 - **Scope:** [ ] Paginate/discover candidate permissions with canonical log order/coverage; query validated current allowance/balance at pinned block under global budgets. [ ] Normalize ERC20, then separately supported NFT operator/token approval rules; Permit2 deferred until dedicated spec/tests. [ ] Bridge chain-scoped known entities/threats, hygiene/current exposure and watched EIP-1967 upgrade changes without claiming upgrade malicious; migrate monitor API/client under compatibility flag.
 - **Out of scope:** Universal permission semantics, inherited Ethereum trust on other chains, full simulation/traces, automatically marking consumed allowances live.
 - **Files / modules likely affected:** Existing `approvals.ts`, `approval-health.ts`, `ethereum.ts`, `analysis-adapters.ts`, `contract-diff.ts`, `known-entities.ts`; new `src/monitoring/chains/evm/{permissions,wallet-state,upgrades}.ts`, core EVM rules, OpenAPI approvals/monitor contracts and web monitor bridge.
@@ -781,7 +786,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Prepare tightly scoped evidence-bound remediation while the user's wallet remains the only signer.
 - **Why now:** Rules/current permissions/privacy exist; remediation construction is a new high-risk boundary.
-- **Current repository state:** Existing EVM revoke.cash links and review recommendations; no custodial/key service or general transaction broadcaster.
+- **Current repository state:** [P16 passed isolated local acceptance](../.planning/phases/p16-guided-remediation/PLAN.md#local-acceptance-and-release-boundary). Public views remain read-only; the test-wallet workflow can prepare and independently verify one ordinary legacy SPL revoke and one exact reviewed WETH approve-zero. Production prompts, third-party wallet compatibility and public-chain revocation remain disabled/unverified.
 - **Scope:** [ ] Implement review/trusted-link templates, then SPL ordinary revoke and EVM approve-zero preparation with official builders/viem. [ ] Add reviewed program/implementation/code-identity eligibility policy per section 13; unknown/unresolved/changed proxy semantics remain review-only. Re-read fresh state, bind signer/chain/owner/account/permission/template/threat revision and expiry; validate exact payload intent and allowlisted instruction/selector/account set, not guaranteed execution effects. [ ] Wallet-side review/sign handoff and post-submission finalized supported-state reread; multisig/permanent-delegate/unsupported cases remain review-only.
 - **Out of scope:** Auto-fix, server signing, arbitrary transfers/swaps, unrestricted transaction generation, bypassing wallet authorization, delegated remediation except separate research.
 - **Files / modules likely affected:** New `src/actions/{eligibility,prepare,validate,templates}.ts`, `src/routes/sigil/monitor-actions.ts`, `lib/security-core/src/actions.ts`, web remediation detail/wallet handoff components, selected official builder dependency, OpenAPI/generated contracts and security tests.
@@ -805,7 +810,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Answer exposure/action questions using accepted private evidence without becoming a generic security oracle.
 - **Why now:** Structured current state/threat/action context and tenant authorization now exist.
-- **Current repository state:** Two-step scanner selection has bounded ID grounding; Assistant only planned, generic conversations/messages have no account ownership in schema.
+- **Current repository state:** [The approved local deterministic P17 slice passed acceptance](../.planning/phases/p17-evidence-assistant/PLAN.md#result). Four preset answers consume validated Solana reports and existing authorized EVM evidence in memory; no new API, vendor or chat table. Model wording, persistence and public rollout are not part of this acceptance.
 - **Scope:** [ ] Add bounded context builder, preset questions and evidence/action-reference response schema; deterministic monitor available independently. [ ] Enforce refusal/uncertainty/no-tool-write boundaries, timeout/cost/routing controls and prompt-injection tests. [ ] Default ephemeral answers; if chat history needed, add tenant ownership/retention or new scoped conversation schema, never expose unowned tables.
 - **Out of scope:** Trading/investment/tax/legal assistant, web oracle, model threat confirmation, tools for fund movement or arbitrary account queries.
 - **Files / modules likely affected:** New `src/assistant/{context,policy,answer,validation}.ts`, `src/routes/sigil/monitor-assistant.ts`, web evidence-bound question panel; reuse OpenRouter integration/AI timeout patterns; conditionally evolve `lib/db/src/schema/{conversations,messages}.ts` with ownership migration.
@@ -829,8 +834,9 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Support future tier limits without entangling security truth with billing availability.
 - **Why now:** Monitoring/notification/AI costs can now be measured, avoiding arbitrary paywalls/pricing first.
-- **Current repository state:** No checkout/payment provider/entitlements; current non-commercial Hobby and existing paid-launch prerequisite.
-- **Scope:** [ ] Define capabilities/quotas for wallet count/cadence/history/AI/API from measured cost, Free/Plus/Pro labels still provisional. [ ] Implement server entitlement evaluation/distributed budgets and safe billing-outage/downgrade grace; accepted current critical findings never filtered. [ ] Prepare commercial launch ADR/contracts/German consumer/privacy/accessibility flow; selected billing integration only after explicit product/provider approval.
+- **Local acceptance (2026-12-08):** [P18 verification and no-launch decision](../.planning/phases/p18-local-entitlements/PLAN.md#result). Synthetic wallet cap (3/10 entries) and enrolled Solana Devnet scan starts (48h/24h minimum) are enforced server-side in the isolated local lane; saved findings and account controls remain independent.
+- **Current repository state:** No checkout/payment provider; production configuration unchanged. Current non-commercial hosting and existing paid-launch prerequisites remain.
+- **Scope:** [x] Define and verify local synthetic wallet/cadence limits, including concurrency, downgrade and quota-source failures. [ ] Decide measured commercial quotas, history/AI/API limits, hosting, contracts and consumer/privacy/accessibility flows. Select and verify any real billing integration only after explicit product/provider approval.
 - **Out of scope:** Final pricing, forced subscription for safety findings, automatic hosting upgrade, paid checkout launch merely from completing quota code.
 - **Files / modules likely affected:** New `src/entitlements/{policy,usage,repository}.ts`, schema migrations/API settings, web plan/limits components, legal pages, `.compliance` consumer/vendor applicability/gates; separate approved billing module if selected.
 - **Database changes:** Entitlement/usage snapshots and idempotency; minimum billing provider IDs/status only after selection, not card data; retain existing account/exposure ownership.
@@ -853,7 +859,8 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Expose reviewed signals to extension/partners and optional advanced channels without authority or privacy expansion by accident.
 - **Why now:** Core contracts, operational quotas and private monitoring must stabilize before partners/public webhooks.
-- **Current repository state:** EVM advisory extension, generated internal API client, no stable authenticated partner SDK/feed/key management/webhooks; old roadmap includes these planned items.
+- **Local acceptance (2026-12-08):** [P19 evidence-file acceptance](../.planning/phases/p19-local-evidence-export/PLAN.md#result). One selected Solana manual report exports as versioned JSON and reopens locally as unverified, with no wallet authority or live claim. No new public integration is enabled.
+- **Current repository state:** Local evidence file, EVM advisory extension and generated internal API client; no stable authenticated partner SDK/feed/key management/webhooks. Remaining scope below is optional and requires separate approval before implementation.
 - **Scope:** [ ] Add scoped API keys/quotas/versioned SDK and evidence receipts, optional signed public curated threat feed with expiry/retraction/key rotation. [ ] Integrate advisory extension exposure links/cache/status with permission/Store review; Solana before-sign observation is separate explicit wallet-adapter/security design. [ ] Add opted-in Telegram or outbound webhooks one at a time with delivery/SSRF/signature policy; community reports enter quarantine. Native mobile push is later research tied to a separately approved app.
 - **Out of scope:** Wallet gating, broad mobile product/hardware plugins/mempool system/DAO feed, public private-watch discovery, unlimited third-party delegation or anonymous callback destinations.
 - **Files / modules likely affected:** New `src/integrations/{keys,webhooks,feed,receipts}.ts`, optional `lib/sigil-sdk/`, API/contracts/wrappers and delivery schema; existing extension background/core/content/popup/manifest/tests, Store docs and source ingestion admin pipeline.
@@ -877,6 +884,7 @@ All phases below are **not started by this roadmap**. Complexity is S/M/L/XL, no
 
 - **Goal:** Promote tested supported coverage to production at measured scale, with operational/security/legal evidence.
 - **Why now:** Continuous service must survive growth and failures; security basics already apply from P00, not deferred here.
+- **Local acceptance (2026-12-08):** [P20 load, failure and native-restore evidence](../.planning/phases/p20-measured-hardening/PLAN.md#1000-wallet-local-acceptance). The isolated 1,000-wallet workload passed twice without increasing the actual pilot limit. Larger tests and tuning need a measured target; no live provider or rollout was exercised.
 - **Current repository state:** Baseline audit NO_GO and scoped functional passes, provider quotas/cost/freshness unknown for new monitoring; no 100k-wallet claims supported.
 - **Scope:** [ ] Run staged 100/1k/10k/100k synthetic workloads and query/provider-cost/queue/backpressure analysis, promote only measured target. [ ] Add justified worker/partition/cache/index changes and selective triggers; verify lease recovery, source/monitor health and disaster/erasure recovery. [ ] Security review changed trust boundaries, access/abuse/dependency/license/provenance/accessibility/legal gate refresh, SLO/runbook/operator on-call/absence evidence and gradual rollout.
 - **Out of scope:** Treating benchmarks as legal clearance, infrastructure for 100k before demand, broad rewrite, zero-vulnerability or universal protection claim.

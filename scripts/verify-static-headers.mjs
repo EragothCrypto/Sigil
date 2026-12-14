@@ -130,10 +130,11 @@ try {
     ["desktop-reflow-720", { width: 720, height: 500 }, false],
     ["mobile-reflow-320", { width: 320, height: 844 }, false],
   ]) {
+    const keyboardRoutes = ["/", "/scan", "/solana", "/privacy", "/terms", "/impressum", "/cookies"];
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    for (const path of ["/", "/privacy", "/terms", "/impressum", "/cookies"]) {
+    for (const path of keyboardRoutes) {
       await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
       if (textScale) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       assert.doesNotMatch(await page.locator('meta[name="viewport"]').getAttribute("content"), /maximum-scale|user-scalable\s*=\s*(no|0)/i);
@@ -154,7 +155,13 @@ try {
       });
       assert.deepEqual(focus, { width: "2px", style: "solid", visible: true }, `${name}${path}: ${JSON.stringify(await skip.evaluate((element) => ({ rect: element.getBoundingClientRect().toJSON(), className: element.className, style: getComputedStyle(element).cssText, background: getComputedStyle(element).backgroundColor, transform: getComputedStyle(element).transform, sheets: document.styleSheets.length, focusVisible: element.matches(':focus-visible') })))}`);
       await page.keyboard.press("Tab");
-      const navLinks = page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link");
+      assert.equal(await page.getByRole("link", { name: "Sigil home", exact: true }).evaluate(element => document.activeElement === element), true);
+      const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+      const navLinks = nav.getByRole("link");
+      assert.deepEqual(await navLinks.allTextContents(), ["Transaction check", "Wallet permissions"]);
+      if (["/", "/scan", "/solana"].includes(path)) {
+        assert.equal(await nav.getByRole("link", { name: path === "/solana" ? "Wallet permissions" : "Transaction check", exact: true }).getAttribute("aria-current"), "page");
+      }
       for (let index = 0; index < await navLinks.count(); index++) {
         await page.keyboard.press("Tab");
         const link = navLinks.nth(index);
@@ -163,7 +170,7 @@ try {
           const style = getComputedStyle(element);
           const rect = element.getBoundingClientRect();
           const viewport = element.closest("nav").getBoundingClientRect();
-          return element.matches(":focus-visible") && style.outlineWidth === "2px" && style.outlineOffset === "-2px" && rect.left >= viewport.left - 1 && rect.right <= viewport.right + 1;
+          return element.matches(":focus-visible") && style.outlineWidth === "2px" && parseFloat(style.outlineOffset) <= -2 && rect.left >= viewport.left - 1 && rect.right <= viewport.right + 1;
         }, await link.elementHandle(), { timeout: 5000 });
         const navFocus = await link.evaluate((element) => {
           const style = getComputedStyle(element);
@@ -171,27 +178,59 @@ try {
           const viewport = element.closest("nav").getBoundingClientRect();
           return { width: style.outlineWidth, offset: style.outlineOffset, rect: rect.toJSON(), viewport: viewport.toJSON(), visible: rect.left >= viewport.left - 1 && rect.right <= viewport.right + 1 && rect.top >= viewport.top - 1 && rect.bottom <= viewport.bottom + 1 };
         });
-        assert.equal(navFocus.width === "2px" && navFocus.offset === "-2px" && navFocus.visible, true, `${name}${path}: clipped navigation focus ${index}: ${JSON.stringify(navFocus)}`);
+        assert.equal(navFocus.width === "2px" && parseFloat(navFocus.offset) <= -2 && navFocus.visible, true, `${name}${path}: clipped navigation focus ${index}: ${JSON.stringify(navFocus)}`);
       }
+      const tools = nav.locator("details");
+      const opener = tools.locator(":scope > summary");
+      assert.equal(await opener.innerText(), "Tools");
+      await page.keyboard.press("Tab");
+      const toolsFocus = await opener.evaluate(element => ({
+        focused: document.activeElement === element, visible: element.matches(":focus-visible"),
+        style: getComputedStyle(element).outlineStyle, width: getComputedStyle(element).outlineWidth,
+        active: document.activeElement?.outerHTML.slice(0, 130),
+      }));
+      assert.equal(toolsFocus.focused && toolsFocus.visible && toolsFocus.style === "solid" && parseFloat(toolsFocus.width) >= 2,
+        true, `${name}${path}: Tools trigger focus ${JSON.stringify(toolsFocus)}`);
+      assert.equal(await tools.getAttribute("open"), null);
+      await page.keyboard.press("Enter");
+      await tools.locator(":scope > div").waitFor();
+      const menuLinks = tools.getByRole("link");
+      assert.deepEqual(await menuLinks.allTextContents(), ["Approval events", "EVM wallet review", "Saved watchlist",
+        "Website check", "Read-only call check", "Historical cases", "Browser extension", "Getting started"]);
+      for (const link of await menuLinks.all()) {
+        await page.keyboard.press("Tab");
+        const label = await link.innerText();
+        const focused = await link.evaluate(element => {
+          const style = getComputedStyle(element);
+          const rect = element.getBoundingClientRect();
+          const panel = element.parentElement.getBoundingClientRect();
+          return document.activeElement === element && element.matches(":focus-visible") &&
+            style.outlineStyle === "solid" && parseFloat(style.outlineWidth) >= 2 &&
+            rect.left >= Math.max(0, panel.left) - 1 && rect.right <= Math.min(innerWidth, panel.right) + 1 &&
+            rect.top >= Math.max(0, panel.top) - 1 && rect.bottom <= Math.min(innerHeight, panel.bottom) + 1;
+        });
+        assert.equal(focused, true, `${name}${path}: clipped or missing Tools focus on ${label}`);
+      }
+      await page.keyboard.press("Escape");
+      assert.equal(await tools.getAttribute("open"), null);
+      assert.equal(await opener.evaluate(element => document.activeElement === element), true);
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await navLinks.last().evaluate(element => document.activeElement === element), true);
       await skip.focus();
       await page.keyboard.press("Enter");
       assert.equal(await page.evaluate(() => document.activeElement?.id), "main-content");
       await page.waitForFunction(() => document.querySelector(".skip-link").getBoundingClientRect().bottom <= 0, null, { timeout: 5000 });
       assert.equal(await page.evaluate(() => document.querySelector("main").getBoundingClientRect().top >= document.querySelector("header").getBoundingClientRect().bottom), true, `${name}${path}: main target obscured by sticky header`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${name}${path}: horizontal overflow`);
-      const animated = await page.locator('[style*="glow-pulse"]').evaluateAll((elements) => elements.map((element) => {
-        const style = getComputedStyle(element);
-        return { duration: style.animationDuration, iterations: style.animationIterationCount };
-      }));
-      assert.equal(animated.length, 3);
-      for (const animation of animated) {
-        assert.ok(parseFloat(animation.duration) <= 0.00001);
-        assert.equal(animation.iterations, "1");
-      }
+      assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
+      assert.equal(await page.evaluate(() => document.getAnimations().some(animation => {
+        const timing = animation.effect?.getTiming();
+        return timing?.iterations === Infinity;
+      })), false, `${name}${path}: repeating motion remains active`);
       assert.deepEqual(errors, []);
     }
     await page.screenshot({ path: resolve(output, `accessibility-${name}.png`), fullPage: true });
-    console.log(JSON.stringify({ accessibility: name, keyboardSkip: "focused-main", cssMotion: "reduced", routes: ["/", "/privacy", "/terms", "/impressum", "/cookies"], scope: textScale ? "200 percent root text size, not browser zoom" : "CSS viewport reflow, not browser zoom" }));
+    console.log(JSON.stringify({ accessibility: name, keyboardSkip: "focused-main", tools: "all eight links, Esc and focus return", cssMotion: "reduced", routes: keyboardRoutes, scope: textScale ? "200 percent root text size, not browser zoom" : "CSS viewport reflow, not browser zoom" }));
     await page.close();
   }
   for (const reducedMotion of ["reduce", "no-preference"]) {

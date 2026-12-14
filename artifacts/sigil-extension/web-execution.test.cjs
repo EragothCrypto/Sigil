@@ -92,16 +92,37 @@ test('full regenerated non-simulation Zod validation contracts match the baselin
   const zod = require('../../lib/api-zod/node_modules/zod');
   const old = moduleFrom(execFileSync('git', ['show', `HEAD:${file}`], { cwd: root, encoding: 'utf8' }), () => zod);
   const current = moduleFrom(readFileSync(path.join(root, file), 'utf8'), () => zod);
-  function contract(value, key) {
-    if (typeof value === 'function') return ['shape', 'defaultValue'].includes(key) ? contract(value()) : undefined;
-    if (value && value._def) return contract(value._def);
+  function canonical(value) {
     if (Object.prototype.toString.call(value) === '[object RegExp]') return value.toString();
-    if (Array.isArray(value)) return value.map(item => contract(item));
+    if (Array.isArray(value)) return value.map(canonical);
     if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort()
-      .filter(name => !['description', 'errorMap'].includes(name)).map(name => [name, contract(value[name], name)]));
+      .filter(name => name !== 'description').map(name => [name, canonical(value[name])]));
     return value;
   }
+  function contract(value, io) {
+    if (typeof value?.safeParse !== 'function') return value;
+    return zod.toJSONSchema(value, {
+      io, unrepresentable: 'any',
+      override: ({zodSchema, jsonSchema}) => {
+        if (zodSchema.type === 'date') jsonSchema['x-runtime-type'] = 'Date';
+      },
+    });
+  }
   for (const key of Object.keys(old).filter(key => !/simulate/i.test(key))) {
-    assert.equal(JSON.stringify(contract(current[key])), JSON.stringify(contract(old[key])), key);
+    for (const io of ['input', 'output']) {
+      const baseline = contract(old[key], io);
+      const candidate = contract(current[key], io);
+      if (key === 'ScanSolanaWalletResponse') {
+        for (const field of ['closeAuthorities', 'mintAuthorities', 'token2022Authorities', 'walletOwner']) {
+          if (baseline.properties?.[field]) continue;
+          const schema = current[key].shape[field];
+          assert.ok(schema, field);
+          assert.equal(schema.safeParse(undefined).success, true, field);
+          assert.equal(schema.safeParse(null).success, false, field);
+          delete candidate.properties[field];
+        }
+      }
+      assert.equal(JSON.stringify(canonical(candidate)), JSON.stringify(canonical(baseline)), `${key} (${io})`);
+    }
   }
 });

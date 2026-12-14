@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile, mkdir, stat, writeFile } from "node:fs/promises";
+import { readFile, mkdir, stat, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,8 @@ import { assertEvidenceReadable, assertSeparatedLabels } from "./evidence-layout
 import { analysisFixture, nestedFixture, executionFixture, advisoryFixture, unavailableFixture, analysisVariants, approvalEventFixtures, resultId } from "./web-result-fixtures.mjs";
 import { producerNestedFixture } from "./web-producer-fixture.mjs";
 
-const { values } = parseArgs({ options: { wcag: { type: "boolean", default: false }, states: { type: "boolean", default: false }, results: { type: "boolean", default: false }, variants: { type: "boolean", default: false }, history: { type: "boolean", default: false }, events: { type: "boolean", default: false } }, allowPositionals: false });
+const { values } = parseArgs({ options: { wcag: { type: "boolean", default: false }, states: { type: "boolean", default: false }, results: { type: "boolean", default: false }, variants: { type: "boolean", default: false }, history: { type: "boolean", default: false }, events: { type: "boolean", default: false }, zoom: { type: "boolean", default: false } }, allowPositionals: false });
+assert.ok(!values.zoom || values.results, "Use --results with --zoom");
 assert.ok([values.states, values.results, values.variants, values.history, values.events].filter(Boolean).length <= 1, "Choose one state, result, variant, history or event audit mode");
 const wcagAudit = values.wcag || values.states || values.results || values.variants || values.history || values.events;
 const auditName = values.events ? "events" : values.history ? "history" : values.variants ? "variants" : values.results ? "results" : values.states ? "states" : values.wcag ? "wcag" : "contrast";
@@ -39,7 +40,51 @@ let executionRequests = 0;
 let historyRequests = 0;
 let freshRequests = 0;
 let approvalEventRequests = 0;
+const clipboardContrast = [];
 const event = data => `data: ${JSON.stringify(data)}\n\n`;
+const clipboardError = "Clipboard access is unavailable. Nothing was copied.";
+async function measureClipboardError(page) {
+  const description = page.getByText(clipboardError, { exact: true });
+  await description.waitFor();
+  await description.evaluate(async element => {
+    const toast = element.closest("[data-state='open']");
+    await Promise.all(toast.getAnimations().map(animation => animation.finished));
+  });
+  const stats = await description.evaluate(element => {
+    const toast = element.closest("[data-state='open']");
+    const color = getComputedStyle(element);
+    const fill = getComputedStyle(toast);
+    const palette = document.createElement("canvas");
+    palette.width = palette.height = 1;
+    const context = palette.getContext("2d", { willReadFrequently: true });
+    const sample = value => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = value;
+      context.fillRect(0, 0, 1, 1);
+      return [...context.getImageData(0, 0, 1, 1).data];
+    };
+    const fg = sample(color.color), bg = sample(fill.backgroundColor);
+    const light = rgb => rgb.slice(0, 3).map(n => n / 255).map(n =>
+      n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, n, index) => sum + n * [0.2126, 0.7152, 0.0722][index], 0);
+    const [high, low] = [light(fg), light(bg)].sort((a, b) => b - a);
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lines = [...range.getClientRects()];
+    const bounds = toast.getBoundingClientRect();
+    const contained = lines.length > 0 && lines.every(rect =>
+      rect.left >= Math.max(0, bounds.left) && rect.right <= Math.min(innerWidth, bounds.right) &&
+      rect.top >= Math.max(0, bounds.top) && rect.bottom <= Math.min(innerHeight, bounds.bottom) &&
+      [0.1, 0.5, 0.9].every(part => element.contains(document.elementFromPoint(rect.left + rect.width * part, rect.top + rect.height / 2))));
+    let opaque = true;
+    for (let node = element; node; node = node.parentElement) opaque &&= getComputedStyle(node).opacity === "1";
+    return { fg, bg, ratio: (high + 0.05) / (low + 0.05), contained, opaque, backgroundImage: fill.backgroundImage };
+  });
+  assert.ok(stats.opaque && stats.fg[3] === 255 && stats.bg[3] === 255 && stats.backgroundImage === "none",
+    `Copy error contrast requires opaque text and fill: ${JSON.stringify(stats)}`);
+  assert.ok(stats.contained && stats.ratio >= 4.5, `Copy error must be unoccluded with contrast >= 4.5:1: ${JSON.stringify(stats)}`);
+  return stats;
+}
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
@@ -861,21 +906,41 @@ try {
         continue;
       }
       if (values.results) {
-        await page.goto(`${origin}/analysis/${resultId}?cached=1`, { waitUntil: "networkidle" });
-        const summary = page.getByRole("heading", { name: analysisFixture.summary, exact: true });
-        await summary.waitFor();
-        assert.equal(resultRequests, name === "desktop" ? 1 : 4);
-        for (const label of ["Risk Findings", "Analysis Limits", "Observations", "Supporting Evidence"]) {
-          assert.equal(await page.getByRole("heading", { name: label, exact: true }).isVisible(), true);
-        }
-        assert.equal(await page.locator("main details").count(), 3);
-        assert.equal(await page.locator("main details[open]").count(), 0);
-        await scanState("validated-collapsed", "/analysis/synthetic?cached=1");
-        for (const detail of await page.locator("main details > summary").all()) {
-          await detail.focus();
+        const explanation = text => page.getByRole("region", { name: "Explanation" }).getByText(text, { exact: true });
+        const group = label => page.locator("main details > summary").getByText(label, { exact: true }).locator("..");
+        const recordedControls = page.locator("main details > summary").getByText("Recorded evidence", { exact: true });
+        const keyboardToggle = async summary => {
+          await summary.focus();
           await page.keyboard.press("Enter");
+        };
+        const revealObservations = async (fixture = analysisFixture) => {
+          const count = fixture.details.validatedReport.findings.filter(finding => finding.category === "observation").length;
+          assert.ok(count > 0);
+          const observations = group(`Observations (${count})`);
+          assert.equal(await observations.getAttribute("open"), null);
+          await keyboardToggle(observations.locator(":scope > summary"));
+          assert.notEqual(await observations.getAttribute("open"), null);
+        };
+        await page.goto(`${origin}/analysis/${resultId}?cached=1`, { waitUntil: "networkidle" });
+        const summary = explanation(analysisFixture.summary);
+        await summary.waitFor();
+        const decision = page.getByRole("region", { name: "Decision" });
+        assert.equal(await decision.getByRole("heading", { name: "Proceed with Caution", exact: true }).isVisible(), true);
+        assert.equal(await decision.getByRole("heading", { name: "Next action", exact: true }).isVisible(), true);
+        assert.equal(resultRequests, name === "desktop" ? 1 : 4);
+        for (const [label, open] of [["Risk Findings (0)", true], ["Analysis Limits (1)", true],
+          ["Observations (1)", false], ["Supporting Evidence (1)", false]]) {
+          const details = group(label);
+          assert.equal(await details.locator(":scope > summary").isVisible(), true);
+          assert.equal((await details.getAttribute("open")) !== null, open);
         }
-        assert.equal(await page.locator("main details[open]").count(), 3);
+        assert.equal(await recordedControls.count(), 3);
+        assert.equal(await recordedControls.locator("..").and(page.locator("details[open]")).count(), 0);
+        await scanState("validated-collapsed", "/analysis/synthetic?cached=1");
+        await revealObservations();
+        await keyboardToggle(group("Supporting Evidence (1)").locator(":scope > summary"));
+        for (const detail of await recordedControls.all()) await keyboardToggle(detail);
+        assert.equal(await recordedControls.locator("..").and(page.locator("details[open]")).count(), 3);
         for (const text of ["Decoded intent (not executed effects)", "Contract-reported state (not effective rights)", "Raw amount: 500000000"]) {
           assert.equal(await page.getByText(text, { exact: true }).isVisible(), true);
         }
@@ -893,7 +958,7 @@ try {
         assert.equal(await summary.isVisible(), true);
         await scanState("validated-expanded", "/analysis/synthetic?cached=1");
         assert.deepEqual(await page.evaluate(() => window.__p00ShareCalls), [], "Sharing must not open a popup before the explicit click");
-        await page.getByRole("button", { name: /Share This Transaction on/ }).click();
+        await page.getByRole("button", { name: "Share report on X", exact: true }).click();
         const shareCalls = await page.evaluate(() => window.__p00ShareCalls);
         assert.equal(shareCalls.length, 1);
         const [shareUrl, shareTarget, shareFeatures] = shareCalls[0];
@@ -912,17 +977,18 @@ try {
         assert.equal(shareTarget, "_blank");
         assert.equal(shareFeatures, "noopener,noreferrer,width=600,height=500");
         assert.deepEqual(await page.evaluate(() => window.__p00ClipboardWrites), []);
-        await page.getByRole("button", { name: "Copy", exact: true }).click();
+        await page.getByRole("button", { name: "Copy input", exact: true }).click();
         await page.getByText("Copy failed", { exact: true }).waitFor();
         assert.equal(await page.getByText("Clipboard access is unavailable. Nothing was copied.", { exact: true }).isVisible(), true);
         assert.equal(await page.getByText("Copied", { exact: true }).count(), 0);
         assert.deepEqual(await page.evaluate(() => window.__p00ClipboardWrites), [analysisFixture.input]);
+        clipboardContrast.push({ viewport: name, ...await measureClipboardError(page) });
         await scanState("clipboard-error", "/analysis/synthetic?cached=1");
         await page.getByRole("button", { name: "Dismiss notification", exact: true }).focus();
         await page.keyboard.press("Enter");
         await page.getByText("Copy failed", { exact: true }).waitFor({ state: "hidden" });
         await page.evaluate(() => { window.__p00ClipboardMode = "success"; });
-        await page.getByRole("button", { name: "Copy", exact: true }).click();
+        await page.getByRole("button", { name: "Copy input", exact: true }).click();
         await page.getByText("Copied", { exact: true }).waitFor();
         assert.equal(await page.getByText("Input copied to clipboard.", { exact: true }).isVisible(), true);
         assert.equal(await page.getByText("Copy failed", { exact: true }).count(), 0);
@@ -932,14 +998,15 @@ try {
         await page.keyboard.press("Enter");
         await page.getByText("Copied", { exact: true }).waitFor({ state: "hidden" });
         await page.goto(`${origin}/analysis/${nestedFixture.id}`, { waitUntil: "networkidle" });
-        await page.getByRole("heading", { name: nestedFixture.summary, exact: true }).waitFor();
+        await explanation(nestedFixture.summary).waitFor();
+        await revealObservations(nestedFixture);
         const nestedEvidence = nestedFixture.details.validatedReport.evidence.find(item => item.kind === "observed");
-        const recorded = page.locator("main details").filter({ has: page.getByText(nestedEvidence.value, { exact: true }) });
+        const recorded = recordedControls.locator("..").filter({ has: page.getByText(nestedEvidence.value, { exact: true }) });
         assert.equal(await recorded.count(), 1);
         const subcalls = recorded.locator("details");
-        assert.equal(await page.locator("main details").count(), 6);
         assert.equal(await subcalls.count(), 3);
-        assert.equal(await page.locator("main details[open]").count(), 0);
+        assert.equal(await recorded.and(page.locator("details[open]")).count(), 0);
+        assert.equal(await subcalls.and(page.locator("details[open]")).count(), 0);
         const topSignature = `${nestedEvidence.input.signature} - partial`;
         assert.equal(await page.getByText(topSignature, { exact: true }).isVisible(), false);
         await scanState("nested-collapsed", "/analysis/nested-synthetic");
@@ -1020,7 +1087,8 @@ try {
         for (const argument of leafCall.arguments) {
           assert.equal(await subcalls.nth(1).getByText(`${argument.name} (${argument.type}): ${JSON.stringify(argument.value)}`, { exact: true }).isVisible(), true);
         }
-        assert.equal(await page.locator("main details[open]").count(), 4);
+        assert.equal(await recorded.and(page.locator("details[open]")).count(), 1);
+        assert.equal(await subcalls.and(page.locator("details[open]")).count(), 3);
         await assertCall(subcalls.nth(1), leafCall);
         const leafArgumentText = `amount (uint256): ${JSON.stringify(leafCall.arguments[1].value)}`;
         const leafArgument = subcalls.nth(1).getByText(leafArgumentText, { exact: true });
@@ -1050,12 +1118,13 @@ try {
         for (const text of [topSignature, childSignature, leafSignature, "No decoded signature - unavailable"]) {
           assert.equal(await recorded.getByText(text, { exact: true }).isVisible(), false);
         }
-        assert.equal(await page.getByRole("heading", { name: nestedFixture.summary, exact: true }).isVisible(), true);
+        assert.equal(await explanation(nestedFixture.summary).isVisible(), true);
         await scanState("nested-parent-reclosed", "/analysis/nested-synthetic");
         await page.goto(`${origin}/analysis/${producerNestedFixture.id}`, { waitUntil: "networkidle" });
-        await page.getByRole("heading", { name: producerNestedFixture.summary, exact: true }).waitFor();
+        await explanation(producerNestedFixture.summary).waitFor();
+        await revealObservations(producerNestedFixture);
         const producerEvidence = producerNestedFixture.details.validatedReport.evidence.find(item => item.kind === 'decoded_intent');
-        const producerRecorded = page.locator('main details').filter({ has: page.getByText(producerEvidence.value, { exact: true }) });
+        const producerRecorded = recordedControls.locator('..').filter({ has: page.getByText(producerEvidence.value, { exact: true }) });
         assert.equal(await producerRecorded.count(), 1);
         assert.equal(await producerRecorded.locator('details').count(), 3);
         await scanState('producer-nested-collapsed', '/analysis/producer-synthetic');
@@ -1219,6 +1288,7 @@ try {
     assert.equal(freshRequests, 20);
   }
   if (values.events) assert.equal(approvalEventRequests, 22);
+  const browserZoom = values.zoom ? await verifyBrowserZoom(origin) : null;
   await writeFile(path.join(output, `web-${auditName}-report.json`), JSON.stringify({
     engine: "axe-core 4.14.0", buildIndexSha256: buildHash, runOnly,
     negativeControl: "detected", semanticNegativeControls: wcagAudit ? "button_name_and_input_label_detected" : "not_run",
@@ -1242,10 +1312,83 @@ try {
       : values.states ? "actual_app_synthetic_stream_and_read_only_states_external_requests_blocked"
       : "built_initial_routes_synthetic_empty_api_external_requests_blocked",
     limits: ["fallback_fonts", "incomplete_needs_manual_review", "not_full_accessibility", "not_all_interactive_states"],
-    commandContrast, reports,
+    commandContrast, clipboardContrast, browserZoom, reports,
   }, null, 2));
   assert.equal(reports.flatMap(report => report.violations).length, 0, `Rendered ${auditName} failures: see tmp/p00/web-${auditName}-report.json`);
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
+}
+
+async function verifyBrowserZoom(origin) {
+  const profile = await mkdtemp(path.join(output, "zoom-chrome-"));
+  let context;
+  try {
+    context = await chromium.launchPersistentContext(profile, {
+      channel: "chrome", headless: true, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce",
+    });
+    const settings = await context.newPage();
+    await settings.goto("chrome://settings/appearance");
+    const select = settings.locator("settings-appearance-page #zoomLevel");
+    await select.waitFor();
+    const value = await select.locator("option").evaluateAll(options =>
+      options.find(option => option.textContent.replace(/\s/g, "") === "200%")?.value);
+    assert.ok(value, "Chrome must expose its real 200% page zoom setting");
+    await select.selectOption(value);
+    await settings.close();
+
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true,
+      value: { writeText: async () => { throw new Error("local test clipboard unavailable"); } },
+    }));
+    const metrics = [];
+    async function fit(route, state, heading) {
+      await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+      const actual = await page.evaluate(() => ({
+        ratio: devicePixelRatio, width: innerWidth, height: innerHeight,
+        contentWidth: document.documentElement.scrollWidth,
+        viewportScale: visualViewport.scale,
+      }));
+      assert.ok(actual.ratio > 1.95 && actual.ratio < 2.05 && actual.width >= 710 && actual.width <= 730 &&
+        actual.viewportScale === 1, `Expected real Chrome page zoom, not pinch or CSS zoom: ${JSON.stringify(actual)}`);
+      assert.equal(actual.contentWidth <= actual.width, true, `${route} ${state}: horizontal overflow at Chrome 200%`);
+      metrics.push({ route, state, ...actual });
+    }
+
+    await page.goto(`${origin}/scan`);
+    await fit("/scan", "entry", "Check a transaction or contract");
+    assert.equal(await page.getByRole("button", { name: "Analyze", exact: true }).isVisible(), true);
+    await page.goto(`${origin}/solana`);
+    await fit("/solana", "entry", "Check wallet permissions");
+    await page.getByRole("button", { name: "Review example", exact: true }).click();
+    await page.getByText("Example data - not a live scan", { exact: true }).waitFor();
+    await fit("/solana", "synthetic result", "Check wallet permissions");
+
+    await page.goto(`${origin}/analysis/${resultId}`);
+    await fit("/analysis/:id", "result", "Proceed with Caution");
+    await page.getByText("Observations (1)", { exact: true }).click();
+    const entry = page.locator("li").filter({ hasText: "Synthetic decoded intent and reported state; not execution effects." });
+    await entry.getByText("Recorded evidence", { exact: true }).click();
+    await assertEvidenceReadable(entry.getByText("Raw amount: 500000000", { exact: true }), "Raw amount: 500000000");
+    await fit("/analysis/:id", "expanded evidence", "Proceed with Caution");
+    await page.getByRole("button", { name: "Copy input", exact: true }).click();
+    const contrast = await measureClipboardError(page);
+    await fit("/analysis/:id", "copy error", "Proceed with Caution");
+    await page.screenshot({path: path.join(output, "result-chrome-zoom-200-clipboard-error.png")});
+    const dismiss = page.getByRole("button", { name: "Dismiss notification", exact: true });
+    await dismiss.focus();
+    await page.keyboard.press("Enter");
+    await page.getByText(clipboardError, { exact: true }).waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ chromePageZoom: "200%", metrics, clipboardContrast: contrast }));
+    return { percent: 200, metrics, clipboardContrast: contrast };
+  } finally {
+    await context?.close();
+    assert.equal(path.dirname(path.resolve(profile)), path.resolve(output));
+    assert.ok(path.basename(profile).startsWith("zoom-chrome-"));
+    await rm(profile, { recursive: true, force: true });
+  }
 }

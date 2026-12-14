@@ -37,7 +37,7 @@ const LESSONS = [
     icon: BadgeCheck,
     title: 'What Sigil verdicts mean',
     text: 'Low means no major warning was found, medium asks for review, high means clear red flags, and critical means stop unless you deeply trust the action.',
-    action: { href: '/', label: 'Run a scan' },
+    action: { href: '/scan', label: 'Run a scan' },
     tone: 'primary',
   },
   {

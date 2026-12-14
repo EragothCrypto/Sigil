@@ -13,6 +13,10 @@ await once(server, "listening");
 try {
   const url = `http://127.0.0.1:${server.address().port}`;
   assert.equal((await fetch(`${url}/api/healthz`)).status, 200);
+  for (const route of ["/cloud/api/session", "/api/cloud/session"]) {
+    assert.equal((await fetch(url + route)).status, 404, route);
+  }
+  assert.equal((await fetch(`${url}/api/sigil/monitor/v2/solana/protocols/drift-dfx/check`, {method: "POST"})).status, 404);
   assert.equal((await fetch(`${url}/api/sigil/maintenance/retention`, {
     headers: { Authorization: "Bearer forged" },
   })).status, 401);

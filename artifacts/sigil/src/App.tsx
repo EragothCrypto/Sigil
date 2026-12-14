@@ -3,9 +3,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { MotionConfig } from "framer-motion";
+import { lazy, Suspense } from "react";
 
 import { Layout } from "@/components/layout/Layout";
-import Home from "@/pages/home";
+import ScannerPage from "@/pages/home";
+import MonitorCommandPage from "@/pages/monitor-command";
+import { monitorHomeEnabled } from "@/lib/monitor-flags";
 import HistoryPage from "@/pages/history";
 import AnalysisPage from "@/pages/analysis";
 import SimulatePage from "@/pages/simulate";
@@ -19,6 +22,10 @@ import OnboardingPage from "@/pages/onboarding";
 import { CookiePage, ImpressumPage, PrivacyPage, TermsPage } from "@/pages/legal";
 import NotFound from "@/pages/not-found";
 
+const CloudSettingsPage = import.meta.env.VITE_SIGIL_STAGING_CLOUD === 'true'
+  ? lazy(() => import('@/pages/cloud-settings'))
+  : null;
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -31,11 +38,13 @@ const queryClient = new QueryClient({
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={monitorHomeEnabled ? MonitorCommandPage : ScannerPage} />
+      <Route path="/scan" component={ScannerPage} />
       <Route path="/approvals" component={ApprovalsPage} />
       <Route path="/monitor" component={WalletMonitorPage} />
       <Route path="/solana" component={SolanaMonitorPage} />
       <Route path="/watchlist" component={WatchlistPage} />
+      {CloudSettingsPage && <Route path="/settings/cloud"><Suspense fallback={<p role="status">Loading settings...</p>}><CloudSettingsPage /></Suspense></Route>}
       <Route path="/sites" component={SitesPage} />
       <Route path="/simulate" component={SimulatePage} />
       <Route path="/history" component={HistoryPage} />

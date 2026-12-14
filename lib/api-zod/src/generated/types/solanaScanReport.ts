@@ -6,12 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { SolanaDelegateObservation } from "./solanaDelegateObservation";
+import type { SolanaScanReportCloseAuthorities } from "./solanaScanReportCloseAuthorities";
 import type { SolanaScanReportCluster } from "./solanaScanReportCluster";
 import type { SolanaScanReportCommitment } from "./solanaScanReportCommitment";
 import type { SolanaScanReportCoverageItem } from "./solanaScanReportCoverageItem";
+import type { SolanaScanReportMintAuthorities } from "./solanaScanReportMintAuthorities";
 import type { SolanaScanReportReportVersion } from "./solanaScanReportReportVersion";
 import type { SolanaScanReportSlotRange } from "./solanaScanReportSlotRange";
 import type { SolanaScanReportStatus } from "./solanaScanReportStatus";
+import type { SolanaScanReportToken2022Authorities } from "./solanaScanReportToken2022Authorities";
+import type { SolanaScanReportWalletOwner } from "./solanaScanReportWalletOwner";
 
 export interface SolanaScanReport {
   reportVersion: SolanaScanReportReportVersion;
@@ -34,6 +38,10 @@ export interface SolanaScanReport {
   coverage: SolanaScanReportCoverageItem[];
   /** @maxItems 100 */
   delegates: SolanaDelegateObservation[];
+  closeAuthorities?: SolanaScanReportCloseAuthorities;
+  walletOwner?: SolanaScanReportWalletOwner;
+  token2022Authorities?: SolanaScanReportToken2022Authorities;
+  mintAuthorities?: SolanaScanReportMintAuthorities;
   /**
    * @maxItems 12
    * @items.maxLength 500

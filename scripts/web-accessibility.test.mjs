@@ -99,6 +99,9 @@ test("notifications provide a named dismiss command and a contrasting error fill
   const source = read("src/components/ui/toast.tsx");
   assert.match(source, /aria-label="Dismiss notification"/);
   assert.match(source, /border-rose-800 bg-rose-950 text-rose-100/);
+  const description = source.split("const ToastDescription")[1].split("ToastDescription.displayName")[0];
+  assert.match(description, /text-sm text-inherit/);
+  assert.doesNotMatch(description, /\bopacity-/);
 });
 
 test("legacy result empty findings retain readable text", () => {

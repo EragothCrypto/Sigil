@@ -1,5 +1,6 @@
 import { address, isSome } from '@solana/kit';
 import { AccountState, getTokenDecoder, getTokenSize, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
+import type { MintAuthorityRead } from './mint-state.js';
 
 export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 export const MAX_ACCOUNTS = 100;
@@ -15,6 +16,8 @@ export interface SolanaScanReport {
   slotRange: {min: number; max: number} | null;
   coverage: {program: string; status: 'complete' | 'partial' | 'unavailable' | 'unsupported'; reason: string; slot: number | null; accountCount: number | null}[];
   accountsChecked: number;
+  closeAuthorities: {version: 'legacy-close-v1'; accounts: {account: string; mint: string; authority: string | null}[]};
+  mintAuthorities?: MintAuthorityRead;
   delegates: {account: string; mint: string; program: string; delegate: string; balanceRaw: string; delegatedRaw: string; spendableRaw: string; state: 'initialized' | 'frozen'; slot: number; reviewReason: string}[];
   limitations: string[];
 }
@@ -29,9 +32,9 @@ export function evaluateSolanaWallet(wallet: string, cluster: SolanaCluster, rea
   if (!validSolanaAddress(wallet) || !['devnet', 'mainnet-beta'].includes(cluster)) throw new Error('Invalid Solana scan context');
   const result: SolanaScanReport = {
     reportVersion: 'solana-manual-v1', wallet, cluster, generatedAt: new Date().toISOString(), status: 'unavailable', commitment: 'finalized',
-    slotRange: null, coverage: [], accountsChecked: 0, delegates: [],
+    slotRange: null, coverage: [], accountsChecked: 0, delegates: [], closeAuthorities: {version: 'legacy-close-v1', accounts: []},
     limitations: ['Manual read-only snapshot; not signing clearance or continuous monitoring.',
-      'Only ordinary legacy SPL token-account delegates are checked; mint authorities, protocol positions and Token-2022 semantics are not assessed.',
+      'Authority evidence is scoped to recorded configuration. Token-2022 effective rights, hook execution and protocol positions are not assessed.',
       'Raw token units are not economic value. Separate finalized reads are not an atomic wallet snapshot.',
       'No live threat intelligence was established; unknown delegates are review observations, not confirmed malicious entities.'],
   };
@@ -64,6 +67,8 @@ export function evaluateSolanaWallet(wallet: string, cluster: SolanaCluster, rea
         const decoded = getTokenDecoder().decode(bytes);
         if (decoded.owner !== wallet || ![AccountState.Initialized, AccountState.Frozen].includes(decoded.state)) throw new Error();
         result.accountsChecked++;
+        result.closeAuthorities.accounts.push({account: item.pubkey, mint: decoded.mint,
+          authority: isSome(decoded.closeAuthority) ? decoded.closeAuthority.value : null});
         if (!isSome(decoded.delegate)) continue;
         const active = decoded.state === AccountState.Initialized;
         const spendable = active ? (decoded.amount < decoded.delegatedAmount ? decoded.amount : decoded.delegatedAmount) : 0n;
@@ -75,6 +80,7 @@ export function evaluateSolanaWallet(wallet: string, cluster: SolanaCluster, rea
     }
   }
   result.delegates.sort((a, b) => a.account.localeCompare(b.account));
+  result.closeAuthorities.accounts.sort((a, b) => a.account.localeCompare(b.account));
   if (slots.length) result.slotRange = {min: Math.min(...slots), max: Math.max(...slots)};
   const legacy = result.coverage[0];
   result.status = result.delegates.length ? 'review' : legacy.status === 'unavailable' ? 'unavailable'

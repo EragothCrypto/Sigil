@@ -61,7 +61,7 @@ export default function AnalysisPage() {
   return (
     <div className="w-full max-w-5xl mx-auto space-y-6">
       <Link
-        href="/"
+        href="/scan"
         className="inline-flex items-center gap-2 text-sm font-mono text-subtle hover:text-primary-text transition-colors group cursor-pointer w-fit"
       >
         <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />

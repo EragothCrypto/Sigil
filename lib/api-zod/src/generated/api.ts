@@ -64,6 +64,72 @@ export const scanSolanaWalletResponseDelegatesItemSlotMax = 9007199254740991;
 
 export const scanSolanaWalletResponseDelegatesMax = 100;
 
+export const scanSolanaWalletResponseCloseAuthoritiesAccountsItemAccountRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseCloseAuthoritiesAccountsItemMintRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseCloseAuthoritiesAccountsItemAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseCloseAuthoritiesAccountsMax = 100;
+
+export const scanSolanaWalletResponseWalletOwnerAccountRegExp = new RegExp(
+  "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+);
+export const scanSolanaWalletResponseWalletOwnerOwnerRegExp = new RegExp(
+  "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
+);
+export const scanSolanaWalletResponseWalletOwnerSlotMin = 0;
+export const scanSolanaWalletResponseWalletOwnerSlotMax = 9007199254740991;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountSlotMin = 0;
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountSlotMax = 9007199254740991;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesMintSlotMin = 0;
+export const scanSolanaWalletResponseToken2022AuthoritiesMintSlotMax = 9007199254740991;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsItemAccountRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsItemMintRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsItemCloseAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsItemExtensionsItemRegExp =
+  new RegExp("^[A-Za-z][A-Za-z0-9]{0,47}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsItemExtensionsMax = 32;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesAccountsMax = 100;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemFreezeAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintCloseAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemPermanentDelegateRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemTransferHookAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemTransferHookProgramRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemExtensionsItemRegExp =
+  new RegExp("^[A-Za-z][A-Za-z0-9]{0,47}$");
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsItemExtensionsMax = 32;
+
+export const scanSolanaWalletResponseToken2022AuthoritiesMintsMax = 32;
+
+export const scanSolanaWalletResponseMintAuthoritiesSlotMin = 0;
+export const scanSolanaWalletResponseMintAuthoritiesSlotMax = 9007199254740991;
+
+export const scanSolanaWalletResponseMintAuthoritiesMintsItemMintRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseMintAuthoritiesMintsItemMintAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseMintAuthoritiesMintsItemFreezeAuthorityRegExp =
+  new RegExp("^[1-9A-HJ-NP-Za-km-z]{32,44}$");
+export const scanSolanaWalletResponseMintAuthoritiesMintsMax = 32;
+
 export const scanSolanaWalletResponseLimitationsItemMax = 500;
 
 export const scanSolanaWalletResponseLimitationsMax = 12;
@@ -79,19 +145,16 @@ export const ScanSolanaWalletResponse = zod.object({
     zod.null(),
     zod.object({
       min: zod
-        .number()
         .int()
         .min(scanSolanaWalletResponseSlotRangeTwoMinMin)
         .max(scanSolanaWalletResponseSlotRangeTwoMinMax),
       max: zod
-        .number()
         .int()
         .min(scanSolanaWalletResponseSlotRangeTwoMaxMin)
         .max(scanSolanaWalletResponseSlotRangeTwoMaxMax),
     }),
   ]),
   accountsChecked: zod
-    .number()
     .int()
     .min(scanSolanaWalletResponseAccountsCheckedMin)
     .max(scanSolanaWalletResponseAccountsCheckedMax),
@@ -102,13 +165,11 @@ export const ScanSolanaWalletResponse = zod.object({
         status: zod.enum(["complete", "partial", "unavailable", "unsupported"]),
         reason: zod.string().max(scanSolanaWalletResponseCoverageItemReasonMax),
         slot: zod
-          .number()
           .int()
           .min(scanSolanaWalletResponseCoverageItemSlotMin)
           .max(scanSolanaWalletResponseCoverageItemSlotMax)
           .nullable(),
         accountCount: zod
-          .number()
           .int()
           .min(scanSolanaWalletResponseCoverageItemAccountCountMin)
           .max(scanSolanaWalletResponseCoverageItemAccountCountMax)
@@ -141,7 +202,6 @@ export const ScanSolanaWalletResponse = zod.object({
           .regex(scanSolanaWalletResponseDelegatesItemSpendableRawRegExp),
         state: zod.enum(["initialized", "frozen"]),
         slot: zod
-          .number()
           .int()
           .min(scanSolanaWalletResponseDelegatesItemSlotMin)
           .max(scanSolanaWalletResponseDelegatesItemSlotMax),
@@ -153,6 +213,192 @@ export const ScanSolanaWalletResponse = zod.object({
       }),
     )
     .max(scanSolanaWalletResponseDelegatesMax),
+  closeAuthorities: zod
+    .object({
+      version: zod.enum(["legacy-close-v1"]),
+      accounts: zod
+        .array(
+          zod.object({
+            account: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseCloseAuthoritiesAccountsItemAccountRegExp,
+              ),
+            mint: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseCloseAuthoritiesAccountsItemMintRegExp,
+              ),
+            authority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseCloseAuthoritiesAccountsItemAuthorityRegExp,
+              )
+              .nullable(),
+          }),
+        )
+        .max(scanSolanaWalletResponseCloseAuthoritiesAccountsMax),
+    })
+    .optional(),
+  walletOwner: zod
+    .object({
+      status: zod.enum(["observed", "missing", "unavailable"]),
+      account: zod
+        .string()
+        .regex(scanSolanaWalletResponseWalletOwnerAccountRegExp),
+      owner: zod
+        .string()
+        .regex(scanSolanaWalletResponseWalletOwnerOwnerRegExp)
+        .nullable(),
+      slot: zod
+        .int()
+        .min(scanSolanaWalletResponseWalletOwnerSlotMin)
+        .max(scanSolanaWalletResponseWalletOwnerSlotMax)
+        .nullable(),
+    })
+    .optional(),
+  token2022Authorities: zod
+    .object({
+      version: zod.enum(["token2022-authority-v1"]),
+      status: zod.enum(["complete", "partial", "unavailable"]),
+      accountSlot: zod
+        .int()
+        .min(scanSolanaWalletResponseToken2022AuthoritiesAccountSlotMin)
+        .max(scanSolanaWalletResponseToken2022AuthoritiesAccountSlotMax)
+        .nullable(),
+      mintSlot: zod
+        .int()
+        .min(scanSolanaWalletResponseToken2022AuthoritiesMintSlotMin)
+        .max(scanSolanaWalletResponseToken2022AuthoritiesMintSlotMax)
+        .nullable(),
+      accounts: zod
+        .array(
+          zod.object({
+            account: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesAccountsItemAccountRegExp,
+              ),
+            mint: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesAccountsItemMintRegExp,
+              ),
+            closeAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesAccountsItemCloseAuthorityRegExp,
+              )
+              .nullable(),
+            state: zod.enum(["initialized", "frozen"]),
+            extensions: zod
+              .array(
+                zod
+                  .string()
+                  .regex(
+                    scanSolanaWalletResponseToken2022AuthoritiesAccountsItemExtensionsItemRegExp,
+                  ),
+              )
+              .max(
+                scanSolanaWalletResponseToken2022AuthoritiesAccountsItemExtensionsMax,
+              ),
+          }),
+        )
+        .max(scanSolanaWalletResponseToken2022AuthoritiesAccountsMax),
+      mints: zod
+        .array(
+          zod.object({
+            mint: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintRegExp,
+              ),
+            mintAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintAuthorityRegExp,
+              )
+              .nullable(),
+            freezeAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemFreezeAuthorityRegExp,
+              )
+              .nullable(),
+            mintCloseAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemMintCloseAuthorityRegExp,
+              )
+              .nullable(),
+            permanentDelegate: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemPermanentDelegateRegExp,
+              )
+              .nullable(),
+            transferHookAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemTransferHookAuthorityRegExp,
+              )
+              .nullable(),
+            transferHookProgram: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemTransferHookProgramRegExp,
+              )
+              .nullable(),
+            extensions: zod
+              .array(
+                zod
+                  .string()
+                  .regex(
+                    scanSolanaWalletResponseToken2022AuthoritiesMintsItemExtensionsItemRegExp,
+                  ),
+              )
+              .max(
+                scanSolanaWalletResponseToken2022AuthoritiesMintsItemExtensionsMax,
+              ),
+          }),
+        )
+        .max(scanSolanaWalletResponseToken2022AuthoritiesMintsMax),
+    })
+    .optional(),
+  mintAuthorities: zod
+    .object({
+      version: zod.enum(["legacy-mint-v1"]),
+      status: zod.enum(["complete", "partial", "unavailable"]),
+      slot: zod
+        .int()
+        .min(scanSolanaWalletResponseMintAuthoritiesSlotMin)
+        .max(scanSolanaWalletResponseMintAuthoritiesSlotMax)
+        .nullable(),
+      mints: zod
+        .array(
+          zod.object({
+            mint: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseMintAuthoritiesMintsItemMintRegExp,
+              ),
+            mintAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseMintAuthoritiesMintsItemMintAuthorityRegExp,
+              )
+              .nullable(),
+            freezeAuthority: zod
+              .string()
+              .regex(
+                scanSolanaWalletResponseMintAuthoritiesMintsItemFreezeAuthorityRegExp,
+              )
+              .nullable(),
+          }),
+        )
+        .max(scanSolanaWalletResponseMintAuthoritiesMintsMax),
+    })
+    .optional(),
   limitations: zod
     .array(zod.string().max(scanSolanaWalletResponseLimitationsItemMax))
     .max(scanSolanaWalletResponseLimitationsMax),
@@ -200,33 +446,31 @@ export const simulateTransactionV2BodyFromAddressRegExp = new RegExp(
   "^0x[0-9a-fA-F]{40}$",
 );
 
-export const SimulateTransactionV2Body = zod
-  .object({
-    rawData: zod
-      .string()
-      .min(1)
-      .max(simulateTransactionV2BodyRawDataMax)
-      .describe(
-        "At most 68KiB UTF-8 input. JSON transaction keys are strictly to/from/data/value/gas; calldata at most 32KiB. Addresses are 20-byte hex; value/gas are canonical uint256 hex quantities. No endpoint or RPC method input. Prose/calldata without to is advisory only.",
-      ),
-    network: zod
-      .enum([
-        "mainnet",
-        "polygon",
-        "arbitrum",
-        "optimism",
-        "base",
-        "bsc",
-        "goerli",
-        "sepolia",
-      ])
-      .default(simulateTransactionV2BodyNetworkDefault),
-    fromAddress: zod
-      .string()
-      .regex(simulateTransactionV2BodyFromAddressRegExp)
-      .optional(),
-  })
-  .strict();
+export const SimulateTransactionV2Body = zod.strictObject({
+  rawData: zod
+    .string()
+    .min(1)
+    .max(simulateTransactionV2BodyRawDataMax)
+    .describe(
+      "At most 68KiB UTF-8 input. JSON transaction keys are strictly to/from/data/value/gas; calldata at most 32KiB. Addresses are 20-byte hex; value/gas are canonical uint256 hex quantities. No endpoint or RPC method input. Prose/calldata without to is advisory only.",
+    ),
+  network: zod
+    .enum([
+      "mainnet",
+      "polygon",
+      "arbitrum",
+      "optimism",
+      "base",
+      "bsc",
+      "goerli",
+      "sepolia",
+    ])
+    .default(simulateTransactionV2BodyNetworkDefault),
+  fromAddress: zod
+    .string()
+    .regex(simulateTransactionV2BodyFromAddressRegExp)
+    .optional(),
+});
 
 export const simulateTransactionV2ResponseOneLimitationsMax = 8;
 
@@ -243,88 +487,72 @@ export const simulateTransactionV2ResponseTwoLimitationsMax = 8;
 export const simulateTransactionV2ResponseThreeLimitationsMax = 8;
 
 export const SimulateTransactionV2Response = zod.union([
-  zod
-    .object({
-      reportVersion: zod.enum(["execution-check-v2"]),
-      network: zod.string(),
-      capabilities: zod
-        .object({
-          readOnlyCall: zod.boolean(),
-          internalTraces: zod.literal(false),
-          walletBalanceDeltas: zod.literal(false),
-          storageSimulation: zod.literal(false),
-          permissionState: zod.literal(false),
-          historicalArchive: zod.literal(false),
-        })
-        .strict(),
-      limitations: zod
-        .array(zod.string())
-        .max(simulateTransactionV2ResponseOneLimitationsMax),
-      summary: zod.string(),
-      assessmentStatus: zod.enum(["call_check"]),
-      callCheck: zod
-        .object({
-          outcome: zod
-            .enum(["success"])
-            .describe(
-              "eth_call returned bytes; RPC errors including revert remain unavailable",
-            ),
-          blockNumber: zod
-            .string()
-            .regex(simulateTransactionV2ResponseOneCallCheckBlockNumberRegExp),
-          to: zod
-            .string()
-            .regex(simulateTransactionV2ResponseOneCallCheckToRegExp),
-          from: zod
-            .string()
-            .regex(simulateTransactionV2ResponseOneCallCheckFromRegExp)
-            .optional(),
-        })
-        .strict(),
-    })
-    .strict(),
-  zod
-    .object({
-      reportVersion: zod.enum(["execution-check-v2"]),
-      network: zod.string(),
-      capabilities: zod
-        .object({
-          readOnlyCall: zod.boolean(),
-          internalTraces: zod.literal(false),
-          walletBalanceDeltas: zod.literal(false),
-          storageSimulation: zod.literal(false),
-          permissionState: zod.literal(false),
-          historicalArchive: zod.literal(false),
-        })
-        .strict(),
-      limitations: zod
-        .array(zod.string())
-        .max(simulateTransactionV2ResponseTwoLimitationsMax),
-      summary: zod.string(),
-      assessmentStatus: zod.enum(["advisory_only"]),
-    })
-    .strict(),
-  zod
-    .object({
-      reportVersion: zod.enum(["execution-check-v2"]),
-      network: zod.string(),
-      capabilities: zod
-        .object({
-          readOnlyCall: zod.boolean(),
-          internalTraces: zod.literal(false),
-          walletBalanceDeltas: zod.literal(false),
-          storageSimulation: zod.literal(false),
-          permissionState: zod.literal(false),
-          historicalArchive: zod.literal(false),
-        })
-        .strict(),
-      limitations: zod
-        .array(zod.string())
-        .max(simulateTransactionV2ResponseThreeLimitationsMax),
-      summary: zod.string(),
-      assessmentStatus: zod.enum(["unavailable"]),
-    })
-    .strict(),
+  zod.strictObject({
+    reportVersion: zod.enum(["execution-check-v2"]),
+    network: zod.string(),
+    capabilities: zod.strictObject({
+      readOnlyCall: zod.boolean(),
+      internalTraces: zod.literal(false),
+      walletBalanceDeltas: zod.literal(false),
+      storageSimulation: zod.literal(false),
+      permissionState: zod.literal(false),
+      historicalArchive: zod.literal(false),
+    }),
+    limitations: zod
+      .array(zod.string())
+      .max(simulateTransactionV2ResponseOneLimitationsMax),
+    summary: zod.string(),
+    assessmentStatus: zod.enum(["call_check"]),
+    callCheck: zod.strictObject({
+      outcome: zod
+        .enum(["success"])
+        .describe(
+          "eth_call returned bytes; RPC errors including revert remain unavailable",
+        ),
+      blockNumber: zod
+        .string()
+        .regex(simulateTransactionV2ResponseOneCallCheckBlockNumberRegExp),
+      to: zod.string().regex(simulateTransactionV2ResponseOneCallCheckToRegExp),
+      from: zod
+        .string()
+        .regex(simulateTransactionV2ResponseOneCallCheckFromRegExp)
+        .optional(),
+    }),
+  }),
+  zod.strictObject({
+    reportVersion: zod.enum(["execution-check-v2"]),
+    network: zod.string(),
+    capabilities: zod.strictObject({
+      readOnlyCall: zod.boolean(),
+      internalTraces: zod.literal(false),
+      walletBalanceDeltas: zod.literal(false),
+      storageSimulation: zod.literal(false),
+      permissionState: zod.literal(false),
+      historicalArchive: zod.literal(false),
+    }),
+    limitations: zod
+      .array(zod.string())
+      .max(simulateTransactionV2ResponseTwoLimitationsMax),
+    summary: zod.string(),
+    assessmentStatus: zod.enum(["advisory_only"]),
+  }),
+  zod.strictObject({
+    reportVersion: zod.enum(["execution-check-v2"]),
+    network: zod.string(),
+    capabilities: zod.strictObject({
+      readOnlyCall: zod.boolean(),
+      internalTraces: zod.literal(false),
+      walletBalanceDeltas: zod.literal(false),
+      storageSimulation: zod.literal(false),
+      permissionState: zod.literal(false),
+      historicalArchive: zod.literal(false),
+    }),
+    limitations: zod
+      .array(zod.string())
+      .max(simulateTransactionV2ResponseThreeLimitationsMax),
+    summary: zod.string(),
+    assessmentStatus: zod.enum(["unavailable"]),
+  }),
 ]);
 
 /**
@@ -681,7 +909,7 @@ export const AnalyzeInputResponse = zod.object({
       methodName: zod.string().optional(),
       contractName: zod.string().optional(),
       tokenSymbol: zod.string().optional(),
-      rawData: zod.object({}).passthrough().optional(),
+      rawData: zod.looseObject({}).optional(),
     })
     .optional(),
   createdAt: zod.string(),
@@ -721,7 +949,7 @@ export const GetAnalysisHistoryResponseItem = zod.object({
       methodName: zod.string().optional(),
       contractName: zod.string().optional(),
       tokenSymbol: zod.string().optional(),
-      rawData: zod.object({}).passthrough().optional(),
+      rawData: zod.looseObject({}).optional(),
     })
     .optional(),
   hallOfShame: zod
@@ -768,7 +996,7 @@ export const GetAnalysisByIdResponse = zod.object({
       methodName: zod.string().optional(),
       contractName: zod.string().optional(),
       tokenSymbol: zod.string().optional(),
-      rawData: zod.object({}).passthrough().optional(),
+      rawData: zod.looseObject({}).optional(),
     })
     .optional(),
   hallOfShame: zod

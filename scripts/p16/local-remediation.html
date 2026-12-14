@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sigil | Local revocation review</title>
+  <link rel="stylesheet" href="/local-remediation.css">
+  <script type="module" src="/local-remediation.mjs"></script>
+</head>
+<body>
+  <header><strong>Sigil</strong><span>Local test only</span></header>
+  <main>
+    <h1>Review a permission</h1>
+    <p id="status" role="status">Loading local permission.</p>
+    <section id="permission" aria-labelledby="operation" hidden>
+      <h2 id="operation"></h2>
+      <dl id="identities"></dl>
+      <p>Only the test wallet can sign. A wallet response does not confirm revocation.</p>
+      <div class="actions">
+        <button id="review" type="button">Check permission again</button>
+        <button id="wallet" type="button" hidden>Open test wallet</button>
+        <button id="verify" type="button" hidden>Verify finalized state</button>
+      </div>
+      <details id="evidence" hidden>
+        <summary>Finalized preflight evidence</summary>
+        <p id="finality"></p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

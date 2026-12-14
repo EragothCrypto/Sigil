@@ -232,6 +232,8 @@ export default function WatchlistPage() {
             <p className="max-w-2xl text-base leading-relaxed text-white/58">
               Save addresses locally for event review. Manual refresh sends the selected address and network to Sigil's API and explorer providers. Current allowances are not established; no background monitoring or wallet safety assessment.
             </p>
+            {import.meta.env.VITE_SIGIL_STAGING_CLOUD === 'true' &&
+              <Link href="/settings/cloud" className="console-link text-sm">Cloud settings (staging)</Link>}
           </div>
 
           <form onSubmit={handleAdd} className="rounded-2xl border border-white/10 bg-black/35 p-5 shadow-2xl shadow-black/20">

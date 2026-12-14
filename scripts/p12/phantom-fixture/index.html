@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sigil | Devnet-Testtoken</title>
+  <style>
+    :root {color-scheme: dark;font: 16px/1.5 system-ui;background:#111619;color:#e9eef0}
+    main {max-width:40rem;margin:4rem auto;padding:0 1.25rem}
+    h1 {margin:.35rem 0} p {color:#b7c7cc} strong {color:#e9eef0}
+    small {color:#65d6c6;font-weight:700} a {color:#65d6c6}
+    button {font:inherit;font-weight:700;padding:.7rem 1rem;border:0;border-radius:5px;background:#65d6c6;color:#111619;cursor:pointer}
+    button:disabled {opacity:.55;cursor:default} dt {font-weight:700;margin-top:.7rem} dd {margin:0;overflow-wrap:anywhere;font-family:monospace}
+    dl {border-top:1px solid #38484d;padding-top:1rem}
+  </style>
+  <main>
+    <small>SIGIL / LOKALER DEVNET-TEST</small>
+    <h1>Devnet-Testtoken</h1>
+    <p>Verwende ein <strong>separates Phantom-Testkonto</strong> auf <strong>Solana Devnet</strong> mit etwas Devnet-SOL.</p>
+    <p id="description">Die Transaktion erstellt 10 Legacy-SPL-Testtoken und erlaubt einer neu erzeugten Adresse, genau 1 davon zu bewegen. Keine Mainnet-Mittel.</p>
+    <button type="button">In Phantom vorbereiten</button>
+    <p role="status" aria-live="polite">Noch keine Transaktion gesendet.</p>
+    <dl hidden><dt>Test-Wallet</dt><dd id="owner"></dd><dt>Delegate</dt><dd id="delegate"></dd><dt>Devnet-Signatur</dt><dd id="signature"></dd></dl>
+  </main>
+  <script type="module" src="/fixture.mjs"></script>
+</html>

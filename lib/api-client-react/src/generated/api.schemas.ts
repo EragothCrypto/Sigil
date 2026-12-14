@@ -721,6 +721,204 @@ export type SolanaScanReportCoverageItem = {
   accountCount: number | null;
 };
 
+export type SolanaScanReportCloseAuthoritiesVersion =
+  (typeof SolanaScanReportCloseAuthoritiesVersion)[keyof typeof SolanaScanReportCloseAuthoritiesVersion];
+
+export const SolanaScanReportCloseAuthoritiesVersion = {
+  "legacy-close-v1": "legacy-close-v1",
+} as const;
+
+export type SolanaScanReportCloseAuthoritiesAccountsItem = {
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  account: string;
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  mint: string;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  authority: string | null;
+};
+
+export type SolanaScanReportCloseAuthorities = {
+  version: SolanaScanReportCloseAuthoritiesVersion;
+  /** @maxItems 100 */
+  accounts: SolanaScanReportCloseAuthoritiesAccountsItem[];
+};
+
+export type SolanaScanReportWalletOwnerStatus =
+  (typeof SolanaScanReportWalletOwnerStatus)[keyof typeof SolanaScanReportWalletOwnerStatus];
+
+export const SolanaScanReportWalletOwnerStatus = {
+  observed: "observed",
+  missing: "missing",
+  unavailable: "unavailable",
+} as const;
+
+export type SolanaScanReportWalletOwner = {
+  status: SolanaScanReportWalletOwnerStatus;
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  account: string;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  owner: string | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  slot: number | null;
+};
+
+export type SolanaScanReportToken2022AuthoritiesVersion =
+  (typeof SolanaScanReportToken2022AuthoritiesVersion)[keyof typeof SolanaScanReportToken2022AuthoritiesVersion];
+
+export const SolanaScanReportToken2022AuthoritiesVersion = {
+  "token2022-authority-v1": "token2022-authority-v1",
+} as const;
+
+export type SolanaScanReportToken2022AuthoritiesStatus =
+  (typeof SolanaScanReportToken2022AuthoritiesStatus)[keyof typeof SolanaScanReportToken2022AuthoritiesStatus];
+
+export const SolanaScanReportToken2022AuthoritiesStatus = {
+  complete: "complete",
+  partial: "partial",
+  unavailable: "unavailable",
+} as const;
+
+export type SolanaScanReportToken2022AuthoritiesAccountsItemState =
+  (typeof SolanaScanReportToken2022AuthoritiesAccountsItemState)[keyof typeof SolanaScanReportToken2022AuthoritiesAccountsItemState];
+
+export const SolanaScanReportToken2022AuthoritiesAccountsItemState = {
+  initialized: "initialized",
+  frozen: "frozen",
+} as const;
+
+export type SolanaScanReportToken2022AuthoritiesAccountsItem = {
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  account: string;
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  mint: string;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  closeAuthority: string | null;
+  state: SolanaScanReportToken2022AuthoritiesAccountsItemState;
+  /**
+   * @maxItems 32
+   * @items.pattern ^[A-Za-z][A-Za-z0-9]{0,47}$
+   */
+  extensions: string[];
+};
+
+export type SolanaScanReportToken2022AuthoritiesMintsItem = {
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  mint: string;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  mintAuthority: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  freezeAuthority: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  mintCloseAuthority: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  permanentDelegate: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  transferHookAuthority: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  transferHookProgram: string | null;
+  /**
+   * @maxItems 32
+   * @items.pattern ^[A-Za-z][A-Za-z0-9]{0,47}$
+   */
+  extensions: string[];
+};
+
+export type SolanaScanReportToken2022Authorities = {
+  version: SolanaScanReportToken2022AuthoritiesVersion;
+  status: SolanaScanReportToken2022AuthoritiesStatus;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  accountSlot: number | null;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  mintSlot: number | null;
+  /** @maxItems 100 */
+  accounts: SolanaScanReportToken2022AuthoritiesAccountsItem[];
+  /** @maxItems 32 */
+  mints: SolanaScanReportToken2022AuthoritiesMintsItem[];
+};
+
+export type SolanaScanReportMintAuthoritiesVersion =
+  (typeof SolanaScanReportMintAuthoritiesVersion)[keyof typeof SolanaScanReportMintAuthoritiesVersion];
+
+export const SolanaScanReportMintAuthoritiesVersion = {
+  "legacy-mint-v1": "legacy-mint-v1",
+} as const;
+
+export type SolanaScanReportMintAuthoritiesStatus =
+  (typeof SolanaScanReportMintAuthoritiesStatus)[keyof typeof SolanaScanReportMintAuthoritiesStatus];
+
+export const SolanaScanReportMintAuthoritiesStatus = {
+  complete: "complete",
+  partial: "partial",
+  unavailable: "unavailable",
+} as const;
+
+export type SolanaScanReportMintAuthoritiesMintsItem = {
+  /** @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$ */
+  mint: string;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  mintAuthority: string | null;
+  /**
+   * @nullable
+   * @pattern ^[1-9A-HJ-NP-Za-km-z]{32,44}$
+   */
+  freezeAuthority: string | null;
+};
+
+export type SolanaScanReportMintAuthorities = {
+  version: SolanaScanReportMintAuthoritiesVersion;
+  status: SolanaScanReportMintAuthoritiesStatus;
+  /**
+   * @minimum 0
+   * @maximum 9007199254740991
+   * @nullable
+   */
+  slot: number | null;
+  /** @maxItems 32 */
+  mints: SolanaScanReportMintAuthoritiesMintsItem[];
+};
+
 export type SolanaDelegateObservationState =
   (typeof SolanaDelegateObservationState)[keyof typeof SolanaDelegateObservationState];
 
@@ -783,6 +981,10 @@ export interface SolanaScanReport {
   coverage: SolanaScanReportCoverageItem[];
   /** @maxItems 100 */
   delegates: SolanaDelegateObservation[];
+  closeAuthorities?: SolanaScanReportCloseAuthorities;
+  walletOwner?: SolanaScanReportWalletOwner;
+  token2022Authorities?: SolanaScanReportToken2022Authorities;
+  mintAuthorities?: SolanaScanReportMintAuthorities;
   /**
    * @maxItems 12
    * @items.maxLength 500
