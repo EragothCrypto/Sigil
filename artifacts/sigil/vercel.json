@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "codex/r4-ci-only": false } },
   "buildCommand": "cd ../.. && pnpm --filter @workspace/api-server build && pnpm --filter @workspace/sigil build",
   "outputDirectory": "dist/public",
   "headers": [{
